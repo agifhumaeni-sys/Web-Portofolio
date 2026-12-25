@@ -1,0 +1,447 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-montserrat), sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+  --font-poppins: var(--font-poppins), poppins;
+}
+
+body {
+  font-family: var(--font-poppins), poppins;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-poppins);
+}
+
+/* Menghilangkan scrollbar secara visual tapi halaman tetap bisa di-scroll */
+html,
+body {
+  /* Untuk Firefox */
+  scrollbar-width: none;
+  /* Untuk Internet Explorer & Edge versi lama */
+  -ms-overflow-style: none;
+}
+
+/* Untuk Chrome, Safari, Edge terbaru, dan Opera */
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+@layer custom {
+  .bg-primary {
+    background:
+      radial-gradient(
+        ellipse at 20% 15%,
+        rgb(70 100 150 / 30%),
+        transparent 50%
+      ),
+      radial-gradient(
+        ellipse at 85% 10%,
+        rgb(45 75 120 / 25%),
+        transparent 45%
+      ),
+      linear-gradient(135deg, #182536 0%, #101c2b 50%, #080f19 100%);
+  }
+
+  .section-primary {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    isolation: isolate;
+    display: flex;
+  }
+
+  .container-primary {
+    /* flex flex-col items-center justify-center */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    /* gap-4 (1rem = 16px) */
+    gap: 24px;
+
+    /* mx-auto */
+    margin-left: auto;
+    margin-right: auto;
+
+    /* max-w-7xl (80rem = 1280px) */
+    width: 100%;
+    max-width: 80rem;
+
+    /* px-4 (1rem = 16px) */
+    padding-left: 2rem;
+    padding-right: 2rem;
+    padding-block: 4rem;
+  }
+
+  /* md: (min-width: 768px) */
+  @media (min-width: 768px) {
+    .container-primary {
+      /* md:px-0 */
+      padding-left: 0;
+      padding-right: 0;
+      gap: 46px;
+      padding-block: 6rem;
+    }
+  }
+
+  .tracking-xxl {
+    letter-spacing: 1.1rem;
+  }
+}
+
+@layer hover {
+  .hover-underline {
+    position: relative;
+  }
+
+  .hover-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    width: 0;
+    height: 2px;
+    background: currentColor;
+    transition: width 300ms ease;
+  }
+
+  .hover-underline:hover::after {
+    width: 100%;
+  }
+}
+
+@layer components {
+  .hero-reactor-01 {
+    position: relative;
+    display: grid;
+    place-items: center;
+
+    min-height: 700px;
+    overflow: hidden;
+    isolation: isolate;
+
+    background:
+      radial-gradient(
+        ellipse at 20% 15%,
+        rgb(70 100 150 / 30%),
+        transparent 50%
+      ),
+      radial-gradient(
+        ellipse at 85% 10%,
+        rgb(45 75 120 / 25%),
+        transparent 45%
+      ),
+      linear-gradient(135deg, #182536 0%, #101c2b 50%, #080f19 100%);
+  }
+
+  /* Scene */
+  .reactor-scene-01 {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+
+    display: grid;
+    place-items: center;
+
+    perspective: 1200px;
+    pointer-events: none;
+  }
+
+  /* Ambient energy */
+  .reactor-glow-01 {
+    position: absolute;
+
+    width: 650px;
+    height: 650px;
+    border-radius: 50%;
+
+    background: radial-gradient(
+      circle,
+      rgba(59, 130, 246, 0.2),
+      rgba(96, 165, 250, 0.08) 35%,
+      transparent 70%
+    );
+
+    filter: blur(35px);
+
+    animation: reactor-glow-pulse 7s ease-in-out infinite;
+  }
+
+  /* Chrome sphere */
+  .reactor-orb-01 {
+    position: absolute;
+
+    width: clamp(260px, 40vw, 520px);
+    aspect-ratio: 1;
+
+    border-radius: 50%;
+
+    background: radial-gradient(
+      ellipse at 30% 20%,
+      #ffffff 0%,
+      #dbeafe 12%,
+      #64748b 24%,
+      #f8fafc 32%,
+      #1e40af 45%,
+      #93c5fd 58%,
+      #334155 70%,
+      #e2e8f0 82%,
+      #1e293b 100%
+    );
+
+    box-shadow:
+      inset -35px -45px 80px rgba(15, 23, 42, 0.35),
+      inset 20px 15px 50px rgba(255, 255, 255, 0.8),
+      0 0 100px rgba(59, 130, 246, 0.18);
+
+    animation: reactor-orb-float 8s ease-in-out infinite;
+  }
+
+  .reactor-core-01 {
+    position: absolute;
+    inset: 12%;
+
+    border-radius: 50%;
+
+    background: conic-gradient(
+      from 0deg,
+      transparent,
+      rgba(255, 255, 255, 0.8),
+      rgba(59, 130, 246, 0.4),
+      transparent,
+      rgba(15, 23, 42, 0.5),
+      transparent
+    );
+
+    filter: blur(18px);
+
+    animation: reactor-core-spin 12s linear infinite;
+  }
+
+  /* Orbital rings */
+  .reactor-ring-01,
+  .reactor-ring-02,
+  .reactor-ring-03 {
+    position: absolute;
+
+    width: 680px;
+    height: 240px;
+
+    border: 1px solid rgba(37, 99, 235, 0.25);
+    border-radius: 50%;
+
+    box-shadow:
+      0 0 20px rgba(59, 130, 246, 0.08),
+      inset 0 0 20px rgba(59, 130, 246, 0.05);
+  }
+
+  .reactor-ring-01 {
+    transform: rotateX(72deg) rotateZ(-25deg);
+
+    animation: reactor-ring-spin-01 18s linear infinite;
+  }
+
+  .reactor-ring-02 {
+    width: 760px;
+    height: 300px;
+
+    border-color: rgba(15, 23, 42, 0.12);
+
+    transform: rotateX(72deg) rotateZ(55deg);
+
+    animation: reactor-ring-spin-02 24s linear infinite;
+  }
+
+  .reactor-ring-03 {
+    width: 560px;
+    height: 420px;
+
+    border-color: rgba(96, 165, 250, 0.2);
+
+    transform: rotateY(65deg) rotateZ(20deg);
+
+    animation: reactor-ring-spin-03 30s linear infinite;
+  }
+
+  /* Particle field */
+  .reactor-particles-01 {
+    position: absolute;
+    inset: 0;
+
+    background-image:
+      radial-gradient(
+        2px 2px at 15% 25%,
+        rgba(37, 99, 235, 0.5) 50%,
+        transparent 100%
+      ),
+      radial-gradient(
+        2px 2px at 75% 35%,
+        rgba(59, 130, 246, 0.6) 50%,
+        transparent 100%
+      ),
+      radial-gradient(
+        3px 3px at 35% 75%,
+        rgba(30, 64, 175, 0.35) 50%,
+        transparent 100%
+      ),
+      radial-gradient(
+        2px 2px at 85% 80%,
+        rgba(96, 165, 250, 0.6) 50%,
+        transparent 100%
+      );
+
+    background-size:
+      280px 280px,
+      360px 360px,
+      420px 420px,
+      320px 320px;
+
+    animation: reactor-particle-drift 35s linear infinite;
+  }
+
+  /* Hero content */
+  .hero-content-01 {
+    position: relative;
+    z-index: 2;
+
+    max-width: 900px;
+    padding: 40px;
+
+    text-align: center;
+  }
+
+  .hero-label-01 {
+    display: inline-block;
+
+    margin-bottom: 24px;
+
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+
+    color: #2563eb;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .hero-reactor-01 {
+      min-height: 650px;
+    }
+
+    .reactor-ring-01 {
+      width: 450px;
+    }
+
+    .reactor-ring-02 {
+      width: 500px;
+    }
+
+    .reactor-ring-03 {
+      width: 380px;
+    }
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .reactor-orb-01,
+    .reactor-core-01,
+    .reactor-ring-01,
+    .reactor-ring-02,
+    .reactor-ring-03,
+    .reactor-glow-01,
+    .reactor-particles-01 {
+      animation: none;
+    }
+  }
+}
+
+/* Animations */
+@keyframes reactor-orb-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  50% {
+    transform: translateY(-28px) rotate(8deg);
+  }
+}
+
+@keyframes reactor-core-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes reactor-ring-spin-01 {
+  to {
+    transform: rotateX(72deg) rotateZ(335deg);
+  }
+}
+
+@keyframes reactor-ring-spin-02 {
+  to {
+    transform: rotateX(72deg) rotateZ(415deg);
+  }
+}
+
+@keyframes reactor-ring-spin-03 {
+  to {
+    transform: rotateY(65deg) rotateZ(380deg);
+  }
+}
+
+@keyframes reactor-glow-pulse {
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: scale(0.9);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes reactor-particle-drift {
+  to {
+    background-position:
+      280px -280px,
+      -360px 360px,
+      420px -420px,
+      -320px -320px;
+  }
+}
+
+.image-lightbox__close {
+  position: absolute;
+  top: 24px;
+  right: 32px;
+
+  border: none;
+  background: transparent;
+  color: #fff;
+  font-size: 40px;
+  cursor: pointer;
+}

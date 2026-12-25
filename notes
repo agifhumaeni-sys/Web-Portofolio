@@ -1,0 +1,338 @@
+        <div className="flex flex-col gap-6">
+          <div className="grid md:grid-cols-2 lg:gap-20">
+            <div className="grid-cols-2 grid gap-2">
+              <GalleryImageCard
+                src="\images\Produk\furniture-lab  (1).jpg"
+                className=" w-full h-50 "
+                alt="memek"
+              />{" "}
+              <GalleryImageCard
+                src="\images\Produk\furniture-lab  (1).jpg"
+                className=" w-full h-50 "
+                alt="memek"
+              />{" "}
+              <GalleryImageCard
+                src="\images\Produk\furniture-lab  (1).jpg"
+                className=" w-full h-50 "
+                alt="memek"
+              />{" "}
+              <GalleryImageCard
+                src="\images\Produk\furniture-lab  (1).jpg"
+                className=" w-full h-50 "
+                alt="memek"
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <h2 className="text-4xl">Furniture Laboratorium</h2>
+              <p>
+                At Pixar, we have a dynamic and dedicated team of technology
+                experts working tirelessly to revolutionize our filmmaking. Our
+                teams stand at the forefront of the production pipeline,
+                developing a diverse range of applications and software tailored
+                to meet the unique requirements of artists, elevating efficiency
+                and speed to new heights and providing filmmakers with
+                groundbreaking solutions.
+              </p>
+              <p>
+                At Pixar, we have a dynamic and dedicated team of technology
+                experts working tirelessly to revolutionize our filmmaking. Our
+                teams stand at the forefront of the production pipeline,
+                developing a diverse range of applications and software tailored
+                to meet the unique requirements of artists, elevating efficiency
+                and speed to new heights and providing filmmakers with
+                groundbreaking solutions.
+              </p>
+            </div>
+          </div>
+          <div className="flex md:flex-row flex-col gap-4">
+            <GalleryImageCard
+              src="\images\Produk\furniture-lab  (1).jpg"
+              className=" w-full h-50 "
+              alt="memek"
+            />{" "}
+            <GalleryImageCard
+              src="\images\Produk\furniture-lab  (1).jpg"
+              className=" w-full h-50 "
+              alt="memek"
+            />{" "}
+            <GalleryImageCard
+              src="\images\Produk\furniture-lab  (1).jpg"
+              className=" w-full h-50 "
+              alt="memek"
+            />{" "}
+            <GalleryImageCard
+              src="\images\Produk\furniture-lab  (1).jpg"
+              className=" w-full h-50 "
+              alt="memek"
+            />{" "}
+            <GalleryImageCard
+              src="\images\Produk\furniture-lab  (1).jpg"
+              className=" w-full h-50 "
+              alt="memek"
+            />{" "}
+            <GalleryImageCard
+              src="\images\Produk\furniture-lab  (1).jpg"
+              className=" w-full h-50 "
+              alt="memek"
+            />{" "}
+          </div>
+        </div>
+
+        const ProdukCard = () => {
+  return (
+    <article className="flex flex-col bg-white shadow-md border border-slate-200">
+      <GalleryImageCard
+        src={labSlides[0].src}
+        slides={labSlides}
+        clickable
+        className="w-full h-50"
+        alt="Furniture Laboratorium"
+        badge="modular"
+      />
+      <div className="flex flex-col gap-4 p-4 ">
+        <h3 className={uiStyles.subtitleSecondary}>Furniture Laboratorium</h3>
+        <p className={"{$uiStyles.paragraphPrimary} -mt-2"}>
+          Lorem ipsum, dolor sit amet consectetur adipisicing elit. Deserunt,
+          dolores?{" "}
+        </p>{" "}
+        <Link href="/produk" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#263B55] transition-colors duration-300 hover:text-[#E87532]">
+          Lihat Produk
+        </Link>
+      </div>
+    </article>
+  );
+};
+
+import { NextResponse } from "next/server";
+import { writeFile, mkdir } from "fs/promises";
+import path from "path";
+import crypto from "crypto";
+import { auth } from "@/auth";
+
+const MAX_FILE_SIZE = 4 * 1024 * 1024; // 4MB
+const ALLOWED_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+  "image/svg+xml",
+]);
+
+
+{api/upload/route.ts}
+export async function POST(req: Request) {
+  try {
+    // Opsional tapi bagus: pastiin cuma admin yang bisa upload
+    const session = await auth();
+    if (!session || session.user?.role?.toLowerCase() !== "admin") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const formData = await req.formData();
+    const file = formData.get("file");
+
+    if (!(file instanceof File)) {
+      return NextResponse.json(
+        { error: "File tidak ditemukan" },
+        { status: 400 },
+      );
+    }
+
+    if (!ALLOWED_TYPES.has(file.type)) {
+      return NextResponse.json(
+        { error: "Format harus JPG, PNG, WEBP, GIF, atau SVG" },
+        { status: 400 },
+      );
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+      return NextResponse.json(
+        { error: "Ukuran file maksimal 4MB" },
+        { status: 400 },
+      );
+    }
+
+    const ext = path.extname(file.name) || ".png";
+    const fileName = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}${ext}`;
+
+    const uploadDir = path.join(process.cwd(), "public", "uploads", "products");
+    await mkdir(uploadDir, { recursive: true });
+
+    const bytes = await file.arrayBuffer();
+    const buffer = Buffer.from(bytes);
+
+    await writeFile(path.join(uploadDir, fileName), buffer);
+
+    const url = `/uploads/products/${fileName}`;
+    return NextResponse.json({ url }, { status: 201 });
+  } catch (err) {
+    console.error("[UPLOAD ERROR]", err);
+    return NextResponse.json(
+      { error: "Gagal mengunggah gambar" },
+      { status: 500 },
+    );
+  }
+}
+
+{ contact-form
+  "use client";
+
+import CustomButton from "@/component/ui/custom-button";
+import { type PutBlobResult } from "@vercel/blob";
+import Image from "next/image";
+import { useRef, useState, useTransition } from "react";
+import { IoCloudUploadOutline, IoTrashOutline } from "react-icons/io5";
+import { BarLoader } from "react-spinners";
+
+const CreateForm = () => {
+  const inputFileRef = useRef<HTMLInputElement>(null);
+  const [image, setImage] = useState("");
+  const [message, setMessage] = useState("");
+  const [pending, startTransition] = useTransition();
+
+  const handleUpload = () => {
+    if (!inputFileRef.current?.files) return null;
+    const file = inputFileRef.current.files[0];
+    const formData = new FormData();
+    formData.set("file", file);
+    startTransition(async () => {
+      try {
+        const response = await fetch("/api/upload", {
+          method: "PUT",
+          body: formData,
+        });
+        const data = await response.json();
+        if (response.status !== 200) {
+          setMessage(data.message);
+        }
+        const img = data as PutBlobResult;
+        setImage(img.url);
+      } catch (error) {
+        console.log(error);
+      }
+    });
+  };
+
+  const deleteImage = (image: string) => {
+    startTransition(async () => {
+      try {
+        await fetch(`/api/upload/?imageUrl=${image}`, {
+          method: "DELETE",
+        });
+        setImage("");
+      } catch (error) {
+        console.log(error);
+      }
+    });
+  };
+
+  return (
+    <form action="">
+      <div className="grid md:grid-cols-12 gap-5">
+        <div className="col-span-8 bg-white p-4">
+          <div className="mb-4">
+            <input
+              type="text"
+              name="name"
+              placeholder="Roon Name"
+              className="py-2 px-4 rounded-sm border border-gray-400 w-full"
+            />
+          </div>
+          <div className="mb-4">
+            <textarea
+              name="description"
+              rows={8}
+              placeholder="description"
+              className="py-2 px-4 rounded-sm border border-gray-400 w-full"
+            ></textarea>
+          </div>
+          <div className="mb-4 grid md:grid-cols-3">
+            <input
+              type="checkbox"
+              name="amenities"
+              placeholder="description"
+              className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded"
+            />
+            <label className="ms-2 text-sm font-medium text-gray-900 capitalize">
+              Spa
+            </label>
+          </div>
+        </div>
+        <div className="col-span-4 bg-white p-4">
+          <label
+            htmlFor="input-file"
+            className="flex flex-col mb-4 items-center justify-center aspect-video border-2 border-gray-300 border-dashed rounded-md cursor-pointer bg-gray-50 relative"
+          >
+            <div className="flex flex-col items-center justify-center text-gray-500 pt-5 pb-6 z-10">
+              {pending ? <BarLoader /> : null}
+              {image ? (
+                <button
+                  type="button"
+                  onClick={() => deleteImage(image)}
+                  className="flex items-center justify-center bg-orange-400 size-6 rounded-sm absolute right-1 top-1 text-white hover:bg-red-400"
+                >
+                  <IoTrashOutline className="size-4 text-white hover:text-white" />
+                </button>
+              ) : (
+                <div className="flex flex-col items-center justify-center">
+                  <IoCloudUploadOutline className="size-8" />
+                  <p className="mb-1 text-sm font-bold">Select Image</p>
+                  {message ? (
+                    <p className="text-xs text-red-500">{message}</p>
+                  ) : (
+                    <p className="text-xs">SVG.JPG</p>
+                  )}
+                </div>
+              )}
+            </div>
+            {!image ? (
+              <input
+                type="file"
+                ref={inputFileRef}
+                id="input-file"
+                className="hidden"
+                onChange={handleUpload}
+              />
+            ) : (
+              <Image
+                src={image}
+                alt="image "
+                width={640}
+                height={360}
+                className="rounded-md absolute aspect-video object-cover"
+              />
+            )}
+          </label>
+          <div className="mb-4">
+            <input
+              type="text"
+              name="capacity"
+              placeholder="Capacity..."
+              className="py-2 px-4 rounded-sm border border-gray-400 w-full"
+            />
+          </div>
+          <div className="mb-4">
+            <input
+              type="text"
+              name="price"
+              placeholder="Price..."
+              className="py-2 px-4 rounded-sm border border-gray-400 w-full"
+            />
+          </div>
+          <CustomButton
+            type="submit"
+            label="Memek"
+            variant="orange"
+            className="w-full"
+          />
+        </div>
+      </div>
+    </form>
+  );
+};
+
+export default CreateForm;
+  
+}
+
+
